@@ -7,3 +7,7 @@
   [🇮🇹 Italiano](https://github.com/fabriziosalmi/ai-security/blob/main/ai-identity-gap_it.pdf) · [🇬🇧 English](https://github.com/fabriziosalmi/ai-security/blob/main/ai-identity-gap_en.pdf)
 
 ![AI Security](cover.png)
+
+## License
+
+Content © Fabrizio Salmi, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
