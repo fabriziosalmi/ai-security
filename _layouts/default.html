@@ -27,14 +27,7 @@
         &middot; Pubblicato da Fabrizio Salmi
       </div>
     </div>
-    <!--
-      AnchorJS is served from this repository instead of cdnjs.cloudflare.com,
-      which is what jekyll-theme-primer's own layout does. Loading it from a CDN
-      disclosed every visitor's IP address and User-Agent to a third party on
-      each page view, with no consent and no legal basis. The vendored copy is
-      byte-identical to the CDN build: its SHA-256 matches the subresource
-      integrity hash the theme declared. See assets/js/README.md.
-    -->
+    <!-- AnchorJS is vendored rather than loaded from a CDN: see assets/js/README.md -->
     <script src="{{ '/assets/js/anchor.min.js' | relative_url }}"></script>
     <script>anchors.add();</script>
   </body>

@@ -44,11 +44,12 @@ jobs:
               continue
             fi
 
-            # The theme's own layout pulls AnchorJS from cdnjs.cloudflare.com,
-            # which leaks every visitor's IP and User-Agent to a third party.
-            # The vendored copy must be used instead.
-            if grep -q 'cdnjs.cloudflare.com' "$page"; then
-              echo "::error::$page loads cdnjs.cloudflare.com"
+            # The theme's own layout pulls AnchorJS from a CDN, which leaks
+            # every visitor's IP and User-Agent to a third party. The vendored
+            # copy must be used instead. Match an actual src/href attribute:
+            # a bare substring search also matches prose in comments.
+            if grep -qE '(src|href)="https?://cdnjs\.cloudflare\.com' "$page"; then
+              echo "::error::$page loads AnchorJS from cdnjs"
               fail=1
             fi
             if ! grep -q 'assets/js/anchor.min.js' "$page"; then
