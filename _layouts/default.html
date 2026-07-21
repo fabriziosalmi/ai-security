@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: "en-US" }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+{% seo %}
+    <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
+    {% include head-custom.html %}
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      {% if site.title and site.title != page.title %}
+      <h1><a href="{{ "/" | absolute_url }}">{{ site.title }}</a></h1>
+      {% endif %}
+
+      {{ content }}
+
+      {% if site.github.private != true and site.github.license %}
+      <div class="footer border-top border-gray-light mt-5 pt-3 text-right text-gray">
+        This site is open source. {% github_edit_link "Improve this page" %}.
+      </div>
+      {% endif %}
+      <div class="border-top border-gray-light mt-3 pt-3 text-right text-gray f6">
+        <a href="https://fabriziosalmi.github.io/privacy">Informativa privacy e note legali</a>
+        &middot; Pubblicato da Fabrizio Salmi
+      </div>
+    </div>
+    <!--
+      AnchorJS is served from this repository instead of cdnjs.cloudflare.com,
+      which is what jekyll-theme-primer's own layout does. Loading it from a CDN
+      disclosed every visitor's IP address and User-Agent to a third party on
+      each page view, with no consent and no legal basis. The vendored copy is
+      byte-identical to the CDN build: its SHA-256 matches the subresource
+      integrity hash the theme declared. See assets/js/README.md.
+    -->
+    <script src="{{ '/assets/js/anchor.min.js' | relative_url }}"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+# This repository is published with the classic GitHub Pages build, which only
+# runs after a commit reaches main - so a broken layout would only be
+# discovered once it is already live. Now that the repository ships its own
+# _layouts/default.html, this workflow builds the site on every pull request
+# with the same builder Pages uses, and then asserts the privacy properties
+# that layout is there to guarantee.
+name: Pages build check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with the GitHub Pages Jekyll toolchain
+        uses: actions/jekyll-build-pages@v1
+        env:
+          # Lets jekyll-github-metadata resolve site.github.* (used by the
+          # layout for the stylesheet revision and the "Improve this page"
+          # link) instead of falling back to nil.
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Assert the built pages stay first-party
+        run: |
+          set -euo pipefail
+          fail=0
+          for page in _site/index.html _site/ai-security.html; do
+            if [ ! -f "$page" ]; then
+              echo "::error::$page was not generated"
+              fail=1
+              continue
+            fi
+
+            # The theme's own layout pulls AnchorJS from cdnjs.cloudflare.com,
+            # which leaks every visitor's IP and User-Agent to a third party.
+            # The vendored copy must be used instead.
+            if grep -q 'cdnjs.cloudflare.com' "$page"; then
+              echo "::error::$page loads cdnjs.cloudflare.com"
+              fail=1
+            fi
+            if ! grep -q 'assets/js/anchor.min.js' "$page"; then
+              echo "::error::$page does not reference the vendored AnchorJS"
+              fail=1
+            fi
+            if ! grep -q 'Content-Security-Policy' "$page"; then
+              echo "::error::$page has no Content-Security-Policy meta tag"
+              fail=1
+            fi
+            if ! grep -q 'fabriziosalmi.github.io/privacy' "$page"; then
+              echo "::error::$page has no link to the privacy notice"
+              fail=1
+            fi
+
+            # Catch any other third-party origin a future edit might introduce.
+            stray=$(grep -oE '(src|href)="https?://[^"]+"' "$page" \
+              | grep -oE 'https?://[^/"]+' \
+              | sort -u \
+              | grep -vE '^https?://(fabriziosalmi\.github\.io|github\.com|creativecommons\.org|schema\.org)$' \
+              || true)
+            if [ -n "$stray" ]; then
+              echo "::error::$page references unexpected origins: $stray"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Both pages are first-party, carry a CSP and link the privacy notice."

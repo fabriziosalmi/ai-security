@@ -1,0 +1,14 @@
+<!--
+  This file overrides the theme's own head-custom.html, which is an empty
+  placeholder containing commented-out Google Analytics markup.
+
+  Everything this site loads is first-party, so the policy below is a strict
+  same-origin one. 'unsafe-inline' is needed twice and only twice:
+    - script-src: for the theme's inline anchors.add() call and for the
+      JSON-LD block emitted by jekyll-seo-tag;
+    - style-src:  for the inline styles the theme's markdown output carries.
+  frame-ancestors is deliberately absent: it is ignored in a <meta> policy and
+  can only be set as an HTTP response header, which GitHub Pages cannot do.
+-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
