@@ -1,0 +1,87 @@
+# This repository is published with the classic GitHub Pages build, which only
+# runs after a commit reaches main - so a broken layout would only be
+# discovered once it is already live. Now that the repository ships its own
+# _layouts/default.html, this workflow builds the site on every pull request
+# with the same builder Pages uses, and then asserts the privacy properties
+# that layout is there to guarantee.
+name: Pages build check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with the GitHub Pages Jekyll toolchain
+        uses: actions/jekyll-build-pages@v1
+        env:
+          # Lets jekyll-github-metadata resolve site.github.* (used by the
+          # layout for the stylesheet revision and the "Improve this page"
+          # link) instead of falling back to nil.
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          source: ./
+          destination: ./_site
+
+      - name: Assert the built pages stay first-party
+        run: |
+          set -euo pipefail
+          fail=0
+          for page in _site/index.html _site/ai-security.html; do
+            if [ ! -f "$page" ]; then
+              echo "::error::$page was not generated"
+              fail=1
+              continue
+            fi
+
+            # The theme's own layout pulls AnchorJS from a CDN, which leaks
+            # every visitor's IP and User-Agent to a third party. The vendored
+            # copy must be used instead. Match an actual src/href attribute:
+            # a bare substring search also matches prose in comments.
+            if grep -qE '(src|href)="https?://cdnjs\.cloudflare\.com' "$page"; then
+              echo "::error::$page loads AnchorJS from cdnjs"
+              fail=1
+            fi
+            if ! grep -q 'assets/js/anchor.min.js' "$page"; then
+              echo "::error::$page does not reference the vendored AnchorJS"
+              fail=1
+            fi
+            if ! grep -q 'Content-Security-Policy' "$page"; then
+              echo "::error::$page has no Content-Security-Policy meta tag"
+              fail=1
+            fi
+            if ! grep -q 'fabriziosalmi.github.io/privacy' "$page"; then
+              echo "::error::$page has no link to the privacy notice"
+              fail=1
+            fi
+
+            # Catch any other third-party subresource a future edit might
+            # introduce. Only tags that make the browser fetch something count:
+            # an <a href> to another site is an outbound link the reader chooses
+            # to follow, it sends nothing on page view, and the prose links to
+            # OWASP, NIST and MITRE, so matching every href would fail this
+            # check on ordinary content edits.
+            stray=$(grep -oE '<(script|img|link|iframe|embed|source|track|audio|video)\b[^>]*\b(src|href)="https?://[^"]+"' "$page" \
+              | grep -oE 'https?://[^/"]+' \
+              | sort -u \
+              | grep -vE '^https://fabriziosalmi\.github\.io$' \
+              || true)
+            if [ -n "$stray" ]; then
+              echo "::error::$page loads subresources from: $stray"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            exit 1
+          fi
+          echo "Both pages are first-party, carry a CSP and link the privacy notice."

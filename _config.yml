@@ -1,0 +1,15 @@
+# Until now this repository had no _config.yml at all and GitHub Pages fell back
+# to its defaults. Those defaults are spelled out here so the site keeps
+# rendering exactly as before while the repository takes over the layout:
+#
+#   theme  - jekyll-theme-primer was already the implicit theme; the repository
+#            now ships its own _layouts/default.html, which still relies on the
+#            stylesheet this gem provides.
+#   title  - previously derived from the repository name. Set explicitly so the
+#            heading the theme prints above the content does not disappear.
+#   lang   - the pages are written in Italian but were served as en-US, which
+#            makes screen readers pronounce them with English phonetics
+#            (WCAG 2.1 SC 3.1.1, Language of Page).
+theme: jekyll-theme-primer
+title: ai-security
+lang: it-IT
