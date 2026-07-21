@@ -65,14 +65,19 @@ jobs:
               fail=1
             fi
 
-            # Catch any other third-party origin a future edit might introduce.
-            stray=$(grep -oE '(src|href)="https?://[^"]+"' "$page" \
+            # Catch any other third-party subresource a future edit might
+            # introduce. Only tags that make the browser fetch something count:
+            # an <a href> to another site is an outbound link the reader chooses
+            # to follow, it sends nothing on page view, and the prose links to
+            # OWASP, NIST and MITRE, so matching every href would fail this
+            # check on ordinary content edits.
+            stray=$(grep -oE '<(script|img|link|iframe|embed|source|track|audio|video)\b[^>]*\b(src|href)="https?://[^"]+"' "$page" \
               | grep -oE 'https?://[^/"]+' \
               | sort -u \
-              | grep -vE '^https?://(fabriziosalmi\.github\.io|github\.com|creativecommons\.org|schema\.org)$' \
+              | grep -vE '^https://fabriziosalmi\.github\.io$' \
               || true)
             if [ -n "$stray" ]; then
-              echo "::error::$page references unexpected origins: $stray"
+              echo "::error::$page loads subresources from: $stray"
               fail=1
             fi
           done
